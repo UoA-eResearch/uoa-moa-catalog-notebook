@@ -107,6 +107,10 @@ would end up in the notebook's source), a file, an environment variable, a shell
 command or startup file (`.bashrc`, `.zshrc`, `$PROFILE`, where it would also land in
 your shell history), or Git.
 
+> **Signing out doesn't cancel a token you've already copied.** Sign out in the MOA
+> Catalog app only ends your browser session; a copied token keeps working until it
+> expires, 24 hours after it was issued.
+
 Tokens are short-lived. If you get a **401**, fetch a new token and re-run the
 Authentication cell.
 
