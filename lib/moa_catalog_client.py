@@ -249,6 +249,20 @@ def dict_to_fits_header(header_dict):
             cards.append((key, value))
     return fits.Header(cards)
 
+def save_cutout_fits(image_cutout: Cutout2D, path) -> None:
+    """Save a check_in_moa cutout as a FITS file whose WCS matches the cutout's pixels.
+
+    Uses the header that came embedded in the cutout's FITS (the same one the preview's
+    WCS is built from), so a source reopened from the file lands on the pixel the
+    preview shows. Don't save with check_in_moa's header_data instead: older API
+    versions returned the full-chip reference header there, whose WCS puts sources
+    thousands of pixels outside the cutout.
+    """
+    header = getattr(image_cutout, "header", None)
+    header = header.copy() if header is not None else image_cutout.wcs.to_header(relax=True)
+    header["BUNIT"] = "adu"
+    fits.PrimaryHDU(data=image_cutout.data, header=header).writeto(path, overwrite=True)
+
 def parse_coordinates(ra, dec, coord_frame="fk5"):
     """
     Parse coordinate strings and return SkyCoord object.
