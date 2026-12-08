@@ -97,24 +97,18 @@ No environment configuration is needed; you only need an access token from
 1. Open <https://moacatalog.auckland.ac.nz> and sign in.
 2. Copy the **access token** from the dashboard. Don't use the ID token: it has
    no `scope` claim, so the API rejects it.
-3. Either paste it when the notebook's *Authentication* cell prompts you, or set
-   it before starting Jupyter:
+3. Paste it when the notebook's *Authentication* cell prompts you (step 7). The
+   input is hidden, and the token is kept in memory for that kernel session only.
 
-   **macOS / Linux**
-
-   ```bash
-   export VERA_RUBIN_ACCESS_TOKEN=<token>
-   ```
-
-   **Windows**
-
-   ```powershell
-   $env:VERA_RUBIN_ACCESS_TOKEN = "<token>"
-   ```
+**Treat the token like a password.** It's a JWT bearer credential: it carries your
+access scope and an expiry time, and anyone who has it can call the API as you until
+it expires. Paste it only at the notebook's prompt. Never put it in a code cell (it
+would end up in the notebook's source), a file, an environment variable, a shell
+command or startup file (`.bashrc`, `.zshrc`, `$PROFILE`, where it would also land in
+your shell history), or Git.
 
 Tokens are short-lived. If you get a **401**, fetch a new token and re-run the
-Authentication cell. Never paste a token into a code cell, since it would end up
-in the notebook's source.
+Authentication cell.
 
 ## 7. Run the notebook
 
