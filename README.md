@@ -22,14 +22,9 @@ outputs/                    # Saved FITS cutouts / flux CSVs (gitignored)
 
 ## Setup
 
-Requires **Python 3.13** (or newer). Follow the step-by-step guide for your
-operating system:
-
-| OS | Guide |
-|---|---|
-| Windows (PowerShell) | [setup-windows.md](setup-windows.md) |
-| macOS (Terminal) | [setup-mac.md](setup-mac.md) |
-| Linux | [setup-linux.md](setup-linux.md) |
+Requires **Python 3.13** (or newer). Follow the step-by-step guide in
+[SETUP.md](SETUP.md). It covers Windows (PowerShell), macOS and Linux in one
+place.
 
 ## Run the notebook
 
