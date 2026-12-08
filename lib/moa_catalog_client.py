@@ -611,43 +611,6 @@ def _parse_photometry_result(resp_json: dict) -> np.ndarray:
     return photometry_data
 
 
-def validate_photometry(photometry) -> None:
-    """
-    Sanity-check the array returned by retrieve_photometry before it is
-    plotted or saved. Raises ValueError describing the first problem found.
-
-    Parameters:
-        photometry: 2D numpy array, column 0 = mid-exposure JD, column 1 = flux,
-            column 2 (if present) = flux uncertainty
-    """
-    if photometry is None:
-        raise ValueError("No photometry - retrieve_photometry failed; see the messages above.")
-    photometry = np.asarray(photometry)
-    if photometry.ndim != 2 or photometry.shape[1] < 2:
-        raise ValueError(f"Expected an (N, 2) array of (JD, flux), got shape {photometry.shape}.")
-    if photometry.shape[0] == 0:
-        raise ValueError("Photometry array is empty - no observations were returned.")
-    if not np.isfinite(photometry[:, 0]).all():
-        raise ValueError("Photometry contains non-finite Julian dates.")
-
-
-def plot_lightcurve(photometry, ax=None):
-    """
-    Scatter-plot flux against days since the first observation.
-
-    Parameters:
-        photometry: 2D numpy array, column 0 = mid-exposure JD, column 1 = flux
-        ax: optional matplotlib Axes to draw on; a new 10x5 figure is created if omitted
-    """
-    if ax is None:
-        _, ax = plt.subplots(figsize=(10, 5))
-    t0 = np.min(photometry[:, 0])
-    ax.scatter(photometry[:, 0] - t0, photometry[:, 1], marker='d')
-    ax.set_ylabel('Aperture Sum')
-    ax.set_xlabel(f'Time (Days since JD {t0:.4f})')
-    return ax
-
-
 def load_photometry_csv(content: bytes):
     """
     Parse a fluxes CSV previously written by the notebook back into a 2D array.

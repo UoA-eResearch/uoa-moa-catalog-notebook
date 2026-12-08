@@ -99,24 +99,6 @@ class TestDictToFitsHeader:
         assert list(header["HISTORY"]) == ["one", "two"]
 
 
-class TestValidatePhotometry:
-    def test_valid(self):
-        client.validate_photometry(np.array([[2450000.5, 100.0, 1.5], [2450001.5, np.nan, np.nan]]))
-
-    @pytest.mark.parametrize(
-        "photometry, message",
-        [
-            (None, "retrieve_photometry failed"),
-            (np.array([1.0, 2.0]), "Expected an"),
-            (np.empty((0, 3)), "empty"),
-            (np.array([[np.nan, 100.0, 1.5]]), "non-finite Julian dates"),
-        ],
-    )
-    def test_invalid(self, photometry, message):
-        with pytest.raises(ValueError, match=message):
-            client.validate_photometry(photometry)
-
-
 class TestParsePhotometryResult:
     def test_missing_photometry(self):
         with pytest.raises(client.APIError, match="No photometry"):
@@ -137,9 +119,3 @@ class TestParsePhotometryResult:
         assert "/archive/file9.fits" in out
         assert "/archive/file10.fits" not in out
         assert "... and 2 more" in out
-
-
-def test_plot_lightcurve_uses_days_since_first_observation():
-    ax = client.plot_lightcurve(np.array([[2450001.5, 101.0, 1.0], [2450000.5, 100.0, 1.0]]))
-    assert "JD 2450000.5000" in ax.get_xlabel()
-    assert sorted(ax.collections[0].get_offsets()[:, 0].tolist()) == [0.0, 1.0]
