@@ -108,7 +108,9 @@ class TestCheckInMoa:
             "message": "Observed in smc1-2",
             "cutout": {"data": _fits_cutout_b64()},
             "header_data": {
-                "_cards": [{"keyword": c.keyword, "value": c.value, "comment": c.comment} for c in full_chip_header.cards]
+                "_cards": [
+                    {"keyword": c.keyword, "value": c.value, "comment": c.comment} for c in full_chip_header.cards
+                ]
             },
             "source_coordinates": {"ra": 11.8422, "dec": -73.1150, "frame": "fk5"},
         }
