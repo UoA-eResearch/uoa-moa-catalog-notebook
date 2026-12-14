@@ -249,6 +249,20 @@ def dict_to_fits_header(header_dict):
             cards.append((key, value))
     return fits.Header(cards)
 
+def save_cutout_fits(image_cutout: Cutout2D, path) -> None:
+    """Save a check_in_moa cutout as a FITS file whose WCS matches the cutout's pixels.
+
+    Uses the header that came embedded in the cutout's FITS (the same one the preview's
+    WCS is built from), so a source reopened from the file lands on the pixel the
+    preview shows. Don't save with check_in_moa's header_data instead: older API
+    versions returned the full-chip reference header there, whose WCS puts sources
+    thousands of pixels outside the cutout.
+    """
+    header = getattr(image_cutout, "header", None)
+    header = header.copy() if header is not None else image_cutout.wcs.to_header(relax=True)
+    header["BUNIT"] = "adu"
+    fits.PrimaryHDU(data=image_cutout.data, header=header).writeto(path, overwrite=True)
+
 def parse_coordinates(ra, dec, coord_frame="fk5"):
     """
     Parse coordinate strings and return SkyCoord object.
@@ -595,43 +609,6 @@ def _parse_photometry_result(resp_json: dict) -> np.ndarray:
             print(f"  ... and {len(unreadable) - 10} more")
 
     return photometry_data
-
-
-def validate_photometry(photometry) -> None:
-    """
-    Sanity-check the array returned by retrieve_photometry before it is
-    plotted or saved. Raises ValueError describing the first problem found.
-
-    Parameters:
-        photometry: 2D numpy array, column 0 = mid-exposure JD, column 1 = flux,
-            column 2 (if present) = flux uncertainty
-    """
-    if photometry is None:
-        raise ValueError("No photometry - retrieve_photometry failed; see the messages above.")
-    photometry = np.asarray(photometry)
-    if photometry.ndim != 2 or photometry.shape[1] < 2:
-        raise ValueError(f"Expected an (N, 2) array of (JD, flux), got shape {photometry.shape}.")
-    if photometry.shape[0] == 0:
-        raise ValueError("Photometry array is empty - no observations were returned.")
-    if not np.isfinite(photometry[:, 0]).all():
-        raise ValueError("Photometry contains non-finite Julian dates.")
-
-
-def plot_lightcurve(photometry, ax=None):
-    """
-    Scatter-plot flux against days since the first observation.
-
-    Parameters:
-        photometry: 2D numpy array, column 0 = mid-exposure JD, column 1 = flux
-        ax: optional matplotlib Axes to draw on; a new 10x5 figure is created if omitted
-    """
-    if ax is None:
-        _, ax = plt.subplots(figsize=(10, 5))
-    t0 = np.min(photometry[:, 0])
-    ax.scatter(photometry[:, 0] - t0, photometry[:, 1], marker='d')
-    ax.set_ylabel('Aperture Sum')
-    ax.set_xlabel(f'Time (Days since JD {t0:.4f})')
-    return ax
 
 
 def load_photometry_csv(content: bytes):

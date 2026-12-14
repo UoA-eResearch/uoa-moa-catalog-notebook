@@ -22,14 +22,9 @@ outputs/                    # Saved FITS cutouts / flux CSVs (gitignored)
 
 ## Setup
 
-Requires **Python 3.13** (or newer). Follow the step-by-step guide for your
-operating system:
-
-| OS | Guide |
-|---|---|
-| Windows (PowerShell) | [setup-windows.md](setup-windows.md) |
-| macOS (Terminal) | [setup-mac.md](setup-mac.md) |
-| Linux | [setup-linux.md](setup-linux.md) |
+Requires **Python 3.13** (or newer). Follow the step-by-step guide in
+[SETUP.md](SETUP.md). It covers Windows (PowerShell), macOS and Linux in one
+place.
 
 ## Run the notebook
 
@@ -74,9 +69,12 @@ Calls to the MOA Catalog API require a Cognito **access token**.
 Access tokens are short-lived. If a call fails with a 401, repeat the steps
 above to get a fresh token and re-run the Authentication cell.
 
-For headless runs, set the `VERA_RUBIN_ACCESS_TOKEN` environment variable
-instead; the Authentication cell uses it when present and only prompts
-otherwise. Never paste the token into a code cell.
+**Treat the token like a password.** It's a JWT bearer credential: it carries your
+access scope and an expiry time, and anyone who has it can call the API as you until
+it expires. Paste it only at the notebook's prompt. Never put it in a code cell (it
+would end up in the notebook's source), a file, an environment variable, a shell
+command or startup file (`.bashrc`, `.zshrc`, `$PROFILE`, where it would also land in
+your shell history), or Git.
 
 ## Development
 
